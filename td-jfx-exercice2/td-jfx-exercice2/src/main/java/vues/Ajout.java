@@ -1,19 +1,25 @@
 package vues;
 
 import controleur.Controleur;
+import controleur.Observateur;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import modeleCreaFilm.GenreFilm;
 
 import java.io.IOException;
+import java.util.Collection;
 
-public class Ajout extends Vue implements VueInteractive {
+public class Ajout extends Vue implements VueInteractive{
     private Controleur controleur;
 
     public Parent getTop() {
@@ -24,7 +30,7 @@ public class Ajout extends Vue implements VueInteractive {
     @FXML
     TextField titre;
     @FXML
-    TextField genre;
+    ComboBox<GenreFilm> genre;
     @FXML
     TextField realisateur;
 
@@ -54,16 +60,16 @@ public class Ajout extends Vue implements VueInteractive {
     @Override
     public void setControleur(Controleur controleur) {
         this.controleur = controleur;
+        genre.setItems(FXCollections.observableArrayList(controleur.showGenres()));
     }
 
 
     public void creerFilm(ActionEvent actionEvent) {
-        controleur.creerFilm(titre.getText(), genre.getText(), realisateur.getText());
+        controleur.creerFilm(titre.getText(), String.valueOf(genre.getValue()), realisateur.getText());
     }
 
     public void viderChamps() {
         titre.setText("");
-        genre.setText("");
         realisateur.setText("");
     }
 

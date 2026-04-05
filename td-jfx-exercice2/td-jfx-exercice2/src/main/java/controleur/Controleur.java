@@ -5,22 +5,26 @@ import facadeCreaFilm.GenreNotFoundException;
 import facadeCreaFilm.NomFilmDejaExistantException;
 import javafx.stage.Stage;
 import modeleCreaFilm.Film;
+import modeleCreaFilm.GenreFilm;
 import vues.Ajout;
 import vues.Menu;
 import vues.TousLesFilms;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 
-public class Controleur {
+public class Controleur implements Sujet {
 
     private Menu menu;
     private TousLesFilms tousLesFilms;
     private Ajout ajout;
-
+    private List<Observateur> observateurs;
     private FacadeScreen facadeScreen;
 
     public Controleur(FacadeScreen facadeScreen, Stage stage) {
         this.facadeScreen = facadeScreen;
+        observateurs = new ArrayList<>();
         menu = Menu.creerVue(this,stage);
         tousLesFilms = TousLesFilms.creerVue(this,stage);
         ajout = Ajout.creerVue(this,stage);
@@ -35,6 +39,10 @@ public class Controleur {
     }
     public void showAjout(){
        ajout.show();
+    }
+    public Collection<GenreFilm> showGenres(){
+        notifierAll();
+        return facadeScreen.getAllGenres();
     }
 
 
@@ -55,6 +63,7 @@ public class Controleur {
     public void creerFilm(String titre, String genre, String realisateur)  {
         try {
             facadeScreen.creerFilm(titre, realisateur,genre);
+            notifierAll();
             ajout.viderChamps();
             showMenu();
 
@@ -76,5 +85,15 @@ public class Controleur {
 
     public Collection<Film> getFilms() {
         return facadeScreen.getAllFilms();
+    }
+
+    @Override
+    public void ajouterObservateur(Observateur o) {
+        observateurs.add(o);
+    }
+
+    @Override
+    public void notifierAll() {
+        observateurs.forEach(Observateur::notifier);
     }
 }

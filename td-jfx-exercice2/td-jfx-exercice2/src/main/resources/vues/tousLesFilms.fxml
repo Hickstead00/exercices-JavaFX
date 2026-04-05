@@ -11,7 +11,7 @@
             <Font size="24.0" />
          </font>
       </Label>
-      <TextArea fx:id="lesFilms" prefHeight="200.0" prefWidth="200.0" />
+      <ListView fx:id="toutLesFilms" prefHeight="200.0" prefWidth="200.0" />
       <Button mnemonicParsing="false" onAction="#gotomenu" text="Retour" />
    </children>
 </VBox>
