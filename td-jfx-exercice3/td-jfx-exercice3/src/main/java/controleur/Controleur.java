@@ -1,91 +1,98 @@
 package controleur;
 
+import controleur.ordres.EcouteurOrdre;
+import controleur.ordres.LanceurOrdre;
+import controleur.ordres.TypeOrdre;
 import facadeCreaFilm.FacadeScreen;
+import facadeCreaFilm.FacadeScreenImpl;
 import facadeCreaFilm.GenreNotFoundException;
 import facadeCreaFilm.NomFilmDejaExistantException;
 import javafx.stage.Stage;
 import modeleCreaFilm.Film;
 import modeleCreaFilm.GenreFilm;
 import vues.Ajout;
+import vues.GestionnaireVue;
 import vues.Menu;
 import vues.TousLesFilms;
 
-import java.util.Collection;
-import java.util.Objects;
+import java.util.*;
 
-public class Controleur {
-    private Menu menu;
-    private TousLesFilms tousLesFilms;
-    private Ajout ajout;
-
+public class Controleur implements LanceurOrdre {
     private FacadeScreen facadeScreen;
+    private Map<TypeOrdre, Collection<EcouteurOrdre>> abonnes;
+    private Film filmSelect;
 
-    public Controleur(FacadeScreen facadeScreen, Stage stage) {
-        this.facadeScreen = facadeScreen;
-        menu = Menu.creerVue(this,stage);
-        tousLesFilms = TousLesFilms.creerVue(this,stage);
-        ajout = Ajout.creerVue(this,stage);
+    public Controleur(GestionnaireVue gestionnaireVue) {
+        this.abonnes = new HashMap<>();
+        Arrays.stream(TypeOrdre.values()).forEach(typeOrdre -> {this.abonnes.put(typeOrdre, new ArrayList<>());});
+        this.facadeScreen = new FacadeScreenImpl();
+        gestionnaireVue.setControleur(this);
+        gestionnaireVue.setAbonnement(this);
     }
-
-    private void showMenu() {
-        menu.show();
-    }
-    public void showFilms(){
-        tousLesFilms.show();
-    }
-    public void showAjout(){
-        ajout.show();
-    }
-
-
 
     public void run() {
-        ajout.chargerGenres();
-        showMenu();
+        fireOrdre(TypeOrdre.SHOW_MENU);
     }
 
-
-    public void gotoConsulter() {
-
-        showFilms();
+    @Override
+    public void abonnement(EcouteurOrdre ecouteurOrdre, TypeOrdre... types) {
+        Arrays.stream(types).forEach(typeOrdre ->
+        {this.abonnes.get(typeOrdre).add(ecouteurOrdre);});
     }
 
-    public void gotoMenu() {
-        showMenu();
+    @Override
+    public void fireOrdre(TypeOrdre e) {
+        this.abonnes.get(e)
+                .stream()
+                .forEach(abonne -> abonne.traiter(e));
     }
 
-    public void creerFilm(String titre, GenreFilm genre, String realisateur)  {
-        if (Objects.isNull(titre)||Objects.isNull(genre)||Objects.isNull(realisateur)||titre.equals("")||realisateur.equals("")){
-            ajout.afficherErreur("Erreur saisie","Les champs ne peuvent être vides !");
-            showAjout();
+    public void gotoMenu(){
+        this.fireOrdre(TypeOrdre.SHOW_MENU);
+    }
+
+    public void gotoTousLesFilms(){
+        fireOrdre(TypeOrdre.DATA_INITFILM);
+        this.fireOrdre(TypeOrdre.SHOW_TOUSLESFILMS);
+    }
+
+    public void gotoAjout(){
+        this.fireOrdre(TypeOrdre.SHOW_AJOUT_FILM);
+    }
+
+    public Collection<GenreFilm> getGenres(){
+        return facadeScreen.getAllGenres();
+    }
+
+    public void ajoutFilm(String titre, String realisateur, GenreFilm genre){
+        try{
+            facadeScreen.creerFilm(titre, realisateur, genre);
+            fireOrdre(TypeOrdre.DATA_NOUVEAU_FILM);
+            gotoTousLesFilms();
+        } catch (GenreNotFoundException e) {
+            fireOrdre(TypeOrdre.ERREUR_GENRENOTFOUND);
+        } catch (NomFilmDejaExistantException e) {
+            fireOrdre(TypeOrdre.ERREUR_TITREDEJAEXISTANT);
         }
-        else {
-            try {
-                facadeScreen.creerFilm(titre, realisateur, genre);
-                ajout.viderChamps();
-                showMenu();
-
-            } catch (GenreNotFoundException e) {
-                ajout.afficherErreur("Erreur de genre", "Genre inexistant !");
-                ajout.viderChamps();
-                showAjout();
-            } catch (NomFilmDejaExistantException e) {
-                ajout.afficherErreur("Erreur de film", "Le titre du film existe déjà !");
-                ajout.viderChamps();
-                showAjout();
-            }
-        }
-}
-
-    public void gotoAjout() {
-        showAjout();
     }
 
-    public Collection<GenreFilm> getGenres() {
-        return this.facadeScreen.getAllGenres();
+
+    public Collection<Film> getAllFilms() {
+        return facadeScreen.getAllFilms();
     }
 
-    public Collection<Film> getLesFilms() {
-        return  facadeScreen.getAllFilms();
+    public Film getFilmSelect(){
+        return filmSelect;
     }
+
+    public void setFilmSelect(Film filmSelect){
+        this.filmSelect = filmSelect;
+        fireOrdre(TypeOrdre.DATA_FILM_SELECT);
+        fireOrdre(TypeOrdre.SHOW_DETAILFILM);
+    }
+
+    public void initFilms(){
+        fireOrdre(TypeOrdre.DATA_INITFILM);
+    }
+
 }

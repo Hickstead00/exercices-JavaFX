@@ -4,14 +4,16 @@ import controleur.Controleur;
 import facadeCreaFilm.FacadeScreenImpl;
 import javafx.application.Application;
 import javafx.stage.Stage;
+import vues.GestionnaireVue;
+import vues.GestionnaireVueImpl;
 
 import java.io.IOException;
 
 public class MonApplication extends Application {
     @Override
     public void start(Stage stage) throws IOException {
-
-        Controleur controleur = new Controleur(new FacadeScreenImpl(),stage);
+        GestionnaireVue gestionnaireVue = new GestionnaireVueImpl(stage);
+        Controleur controleur = new Controleur(gestionnaireVue);
         controleur.run();
     }
 

@@ -1,6 +1,9 @@
 package vues;
 
 import controleur.Controleur;
+import controleur.ordres.EcouteurOrdre;
+import controleur.ordres.LanceurOrdre;
+import controleur.ordres.TypeOrdre;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -18,8 +21,9 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 
-public class Ajout extends Vue implements VueInteractive {
+public class Ajout implements VueInteractive, EcouteurOrdre {
     private Controleur controleur;
+    private Scene scene;
 
     @FXML
     VBox mainVbox;
@@ -36,7 +40,7 @@ public class Ajout extends Vue implements VueInteractive {
     }
 
 
-    public static Ajout creerVue(Controleur controleur, Stage stage)  {
+    public static Ajout creerVue(GestionnaireVue gestionnaireVue)  {
         FXMLLoader fxmlLoader = new FXMLLoader(Ajout.class.getResource("ajout.fxml"));
         try {
             fxmlLoader.load();
@@ -45,9 +49,8 @@ public class Ajout extends Vue implements VueInteractive {
         }
 
         Ajout vue = fxmlLoader.getController();
-        vue.setControleur(controleur);
-        vue.genre.setItems(FXCollections.observableList(new ArrayList<>(controleur.getGenres())));
-        vue.setStage(stage);
+        gestionnaireVue.ajouterVueInteractive(vue);
+        gestionnaireVue.ajouterEcouteurOrdre(vue);
         vue.setScene(new Scene(vue.getTop()));
         return vue;
     }
@@ -61,13 +64,18 @@ public class Ajout extends Vue implements VueInteractive {
     }
     @Override
     public void setControleur(Controleur controleur) {
-
         this.controleur = controleur;
+        chargerGenres();
 
     }
 
+    @Override
+    public Controleur getControleur() {
+        return this.controleur;
+    }
+
     public void creerFilm(ActionEvent actionEvent) {
-        controleur.creerFilm(titre.getText(), genre.getSelectionModel().getSelectedItem(), realisateur.getText());
+        this.getControleur().ajoutFilm(titre.getText(), realisateur.getText(), genre.getSelectionModel().getSelectedItem());
     }
 
     public void viderChamps() {
@@ -82,4 +90,46 @@ public class Ajout extends Vue implements VueInteractive {
         alert.showAndWait();
 
     }
+
+    public void afficherConfirmation(String message) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION,message);
+        alert.setTitle("Confirmation");
+        alert.showAndWait();
+    }
+
+    @Override
+    public void setAbonnement(LanceurOrdre g) {
+        g.abonnement(this,
+                TypeOrdre.ERREUR_GENRENOTFOUND,
+                TypeOrdre.ERREUR_TITREDEJAEXISTANT,
+                TypeOrdre.DATA_NOUVEAU_FILM);
+    }
+
+    @Override
+    public void traiter(TypeOrdre e) {
+        switch (e) {
+            case ERREUR_GENRENOTFOUND:{
+                afficherErreur("Erreur Genre", "Genre non trouvé");
+                break;
+            }
+            case ERREUR_TITREDEJAEXISTANT:{
+                afficherErreur("Titre déjà existant","Le titre existe déjà");
+                break;
+            }
+            case DATA_NOUVEAU_FILM:{
+                afficherConfirmation("Le film" + titre.getText() + "à bien été crée !");
+                break;
+            }
+        }
+    }
+
+    public Scene getScene() {
+        return scene;
+    }
+
+    public void setScene(Scene scene) {
+        this.scene = scene;
+    }
+
+
 }

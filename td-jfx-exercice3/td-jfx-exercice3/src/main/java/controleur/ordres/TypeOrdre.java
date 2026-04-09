@@ -1,0 +1,13 @@
+package controleur.ordres;
+
+public enum TypeOrdre {
+    SHOW_MENU,
+    SHOW_AJOUT_FILM,
+    SHOW_TOUSLESFILMS,
+    SHOW_DETAILFILM,
+    DATA_NOUVEAU_FILM,
+    DATA_FILM_SELECT,
+    DATA_INITFILM,
+    ERREUR_GENRENOTFOUND,
+    ERREUR_TITREDEJAEXISTANT,
+}
