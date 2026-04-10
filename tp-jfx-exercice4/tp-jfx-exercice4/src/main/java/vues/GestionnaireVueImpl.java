@@ -9,11 +9,13 @@ public class GestionnaireVueImpl extends AbstractGestionnaireVue {
 
     private Formulaire formulaire;
     private ListeJeux listeJeux;
+    private DetailJeu detailJeu;
 
     public GestionnaireVueImpl(Stage stage) {
         super(stage);
         formulaire = Formulaire.creer(this);
         listeJeux = ListeJeux.creer(this);
+        detailJeu = DetailJeu.creer(this);
     }
 
     @Override
@@ -29,6 +31,11 @@ public class GestionnaireVueImpl extends AbstractGestionnaireVue {
                 this.getStage().show();
                 break;
             }
+            case SHOW_DETAIL_JEU:{
+                this.getStage().setScene(this.detailJeu.getScene());
+                this.getStage().show();
+                break;
+            }
         }
     }
 
@@ -36,6 +43,7 @@ public class GestionnaireVueImpl extends AbstractGestionnaireVue {
     public void setAbonnement(LanceurOrdre lanceurOrdre) {
         lanceurOrdre.abonnement(this,
                 TypeOrdre.SHOW_FORMULAIRE,
-                TypeOrdre.SHOW_LISTE_JEUX_BY_GENRE);
+                TypeOrdre.SHOW_LISTE_JEUX_BY_GENRE,
+                TypeOrdre.SHOW_DETAIL_JEU);
     }
 }
