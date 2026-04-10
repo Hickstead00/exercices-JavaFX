@@ -6,12 +6,13 @@ import facadeLudotheque.FacadeLudothequeImpl;
 import javafx.application.Application;
 import javafx.stage.Stage;
 import vues.GestionnaireVue;
+import vues.GestionnaireVueImpl;
 
 public class AppFXML extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
-        GestionnaireVue gestionnaireVue = null;
+        GestionnaireVue gestionnaireVue = new GestionnaireVueImpl(stage);
         FacadeLudotheque facadeLudotheque = new FacadeLudothequeImpl();
         ControleurImpl controle = new ControleurImpl(gestionnaireVue, facadeLudotheque,
                 (controleur, gestionnaireVue1) -> {

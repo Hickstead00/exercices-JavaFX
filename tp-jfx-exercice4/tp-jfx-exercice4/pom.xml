@@ -39,7 +39,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.3</version>
                 <configuration>
-                    <mainClass>pnt.AppFXML</mainClass>
+                    <mainClass>app.AppFXML</mainClass>
                 </configuration>
             </plugin>
         </plugins>

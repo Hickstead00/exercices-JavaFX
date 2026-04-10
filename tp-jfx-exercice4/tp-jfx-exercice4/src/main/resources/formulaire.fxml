@@ -1,32 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
 
-<VBox spacing="15" xmlns="http://javafx.com/javafx"
-      xmlns:fx="http://javafx.com/fxml">
+<VBox fx:id="vbox" spacing="15" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vues.Formulaire">
 
     <padding>
-        <Insets top="20" right="20" bottom="20" left="20"/>
+        <Insets bottom="20" left="20" right="20" top="20" />
     </padding>
 
-    <Label text="Ajouter un jeu" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+    <Label style="-fx-font-size: 18px; -fx-font-weight: bold;" text="Ajouter un jeu" />
 
-    <Separator/>
+    <Separator />
 
-    <Label text="Nom du jeu :"/>
-    <TextField promptText="Entrez le nom du jeu"/>
+    <Label text="Nom du jeu :" />
+    <TextField fx:id="nom" promptText="Entrez le nom du jeu" />
 
-    <Label text="Catégorie :"/>
-    <ComboBox promptText="Sélectionnez une catégorie" maxWidth="Infinity"/>
+    <Label text="Catégorie :" />
+    <ComboBox fx:id="genre" maxWidth="Infinity" promptText="Sélectionnez une catégorie" />
 
-    <Label text="Description :"/>
-    <TextArea promptText="Entrez une description" prefRowCount="4" wrapText="true"/>
+    <Label text="Description :" />
+    <TextArea fx:id="description" prefRowCount="4" promptText="Entrez une description" wrapText="true" />
 
-    <Label text="" style="-fx-text-fill: red;" wrapText="true"/>
+    <Label style="-fx-text-fill: red;" text="" wrapText="true" />
 
-    <Button text="Valider" maxWidth="Infinity"/>
+    <Button maxWidth="Infinity" onAction="#enregistrerJeu" text="Valider" />
 
 </VBox>
